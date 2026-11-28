@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+data/raw/
+data/processed/
+data/training/
+.env
+.env.*
+!.env.example
+reports/*.png

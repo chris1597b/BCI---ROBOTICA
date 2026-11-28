@@ -1,0 +1,33 @@
+.lab-workspace { display:grid; gap:18px; color:#e5edf7; }
+.lab-workspace .lab-card { min-width:0; border:1px solid #28394a; border-radius:16px; padding:clamp(18px,3vw,28px); background:#101c2a; }
+.lab-workspace h2 { font-size:1.2rem; margin:0; letter-spacing:-.02em; }
+.lab-workspace h3 { font-size:.98rem; margin:22px 0 0; }
+.lab-workspace p { color:#a5b6c8; font-size:.91rem; line-height:1.65; margin:.65em 0 1.25em; }
+.lab-workspace .lab-file-name { overflow-wrap:anywhere; }
+.lab-title,.lab-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.lab-title { justify-content:space-between; }
+.lab-tag { display:inline-block; font:600 .72rem/1.5 ui-monospace,monospace; color:#9ce6df; background:#183335; padding:3px 8px; border-radius:6px; }
+.lab-field { display:grid; gap:8px; font-size:.83rem; font-weight:600; min-width:0; color:#d6e2ee; }
+.lab-field input,.lab-field select { color-scheme:dark; width:100%; max-width:100%; background:#0d1723; border:1px solid #354959; border-radius:9px; padding:11px; color:#e3edf8; font:inherit; }
+.lab-field input::file-selector-button { border:0; padding:6px 10px; margin-right:10px; background:#20384a; border-radius:5px; color:#d9ecf3; cursor:pointer; }
+.lab-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0 20px; }
+.lab-primary,.lab-secondary,.lab-error button,.lab-actions a { font:inherit; font-size:.84rem; font-weight:600; border-radius:8px; padding:9px 13px; text-decoration:none; }
+.lab-primary { background:#74e4d2; border:1px solid #74e4d2; color:#082b30; }
+.lab-actions { margin-top:20px; }
+.lab-secondary,.lab-actions a,.lab-error button { background:#142732; color:#b4e6e4; border:1px solid #33505e; }
+.lab-stats { display:flex; flex-wrap:wrap; gap:14px 28px; border-block:1px solid #28394a; padding:18px 0; margin:18px 0; }
+.lab-stats dt { font-size:.8rem; color:#a5b8c9; }
+.lab-stats dd { margin:3px 0 0; font-size:1.4rem; font-variant-numeric:tabular-nums; font-weight:650; }
+.lab-workspace .lab-table { width:100%; border-collapse:collapse; font-size:.85rem; }
+.lab-table td,.lab-table th { text-align:right; padding:10px 4px; border-bottom:1px solid #28394a; font-variant-numeric:tabular-nums; }
+.lab-table th:first-child { text-align:left; }
+.lab-table th { font-size:.78rem; color:#aebed0; }
+.lab-history { margin-top:15px; display:grid; gap:8px; }
+.lab-history button { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px; text-align:left; color:inherit; background:#101924; border:1px solid #263a4b; border-radius:9px; }
+.lab-history button.selected { border-color:#42938e; background:#162a33; }
+.lab-history button>span:first-child { min-width:0; overflow-wrap:anywhere; }
+.lab-history small { display:block; margin-top:4px; color:#a5b6c8; }
+.lab-error { padding:12px 14px; background:#332329; border:1px solid #81515e; border-radius:9px; color:#ffc7c0; overflow-wrap:anywhere; }
+.lab-error button { margin:5px; }
+.lab-workspace :focus-visible { outline:2px solid #78e9de; outline-offset:2px; }
+@media (max-width:600px) { .lab-fields { grid-template-columns:1fr; } .lab-table td,.lab-table th { padding:9px 2px; } }

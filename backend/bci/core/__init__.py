@@ -1,0 +1,1 @@
+"""Core infrastructure: event bus, clock, exceptions, config."""

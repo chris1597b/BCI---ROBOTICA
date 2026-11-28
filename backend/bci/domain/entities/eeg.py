@@ -1,0 +1,238 @@
+"""Core domain entities for the BCI platform.
+
+All entities are plain Python dataclasses with no framework dependencies.
+They represent the single source of truth for business state.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Any
+from uuid import uuid4
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+
+
+def new_id(prefix: str = "id") -> str:
+    return f"{prefix}_{uuid4().hex[:12]}"
+
+
+@dataclass
+class EEGSample:
+    """A single normalized EEG sample from any acquisition adapter."""
+
+    sample_index: int
+    fp1: float
+    received_at_ms: float  # monotonic receipt time in ms
+    timestamp_utc: str
+    quality: int | None = None
+    attention: int | None = None
+    meditation: int | None = None
+    blink_strength: int | None = None
+    session_id: str | None = None
+    source_adapter: str | None = None
+
+
+@dataclass
+class BlinkEvent:
+    """A detected blink event, either native or RAW-based."""
+
+    event_id: str
+    session_id: str
+    classification: str  # SINGLE | DOUBLE | NATURAL | UNKNOWN | REJECTED
+    confidence: float
+    amplitude: int | None
+    duration_ms: float | None
+    interval_ms: float | None
+    timestamp_ms: float
+    detector: str  # native | raw
+    user_confirmed: bool | None = None
+    requested_label: str | None = None
+
+
+@dataclass
+class AttentionSample:
+    """Attention eSense sample with validity tracking."""
+
+    session_id: str
+    attention: int | None
+    meditation: int | None
+    quality: int | None
+    received_at_ms: float
+    timestamp_utc: str
+    valid: bool = True
+
+
+@dataclass
+class Session:
+    """A BCI session with lifecycle state."""
+
+    id: str
+    user_id: str | None
+    name: str
+    source: str  # live | replay | mock
+    sample_rate: float
+    status: str  # CREATED | RECORDING | PAUSED | COMPLETED | PARTIAL | FAILED
+    processing_status: str  # NOT_PROCESSED | PROCESSING | PROCESSED | PROCESSING_FAILED
+    created_at: str
+    updated_at: str
+    device_id: str | None = None
+    profile_id: str | None = None
+    error: str | None = None
+
+    @classmethod
+    def create(
+        cls,
+        name: str,
+        source: str = "live",
+        sample_rate: float = 512.0,
+        user_id: str | None = None,
+    ) -> "Session":
+        now = utc_now()
+        return cls(
+            id=new_id("session"),
+            user_id=user_id,
+            name=name,
+            source=source,
+            sample_rate=sample_rate,
+            status="CREATED",
+            processing_status="NOT_PROCESSED",
+            created_at=now,
+            updated_at=now,
+        )
+
+
+@dataclass
+class Trial:
+    """A labeled experimental trial within a session."""
+
+    id: str
+    session_id: str
+    cycle: int
+    phase: str  # rest | focus | response | single_blink | double_blink | natural_blink | rest_blink
+    requested_label: str
+    executed_label: str | None = None
+    predicted_label: str | None = None
+    started_at_ms: float | None = None
+    completed_at_ms: float | None = None
+    signal_quality: int | None = None
+    sample_count: int = 0
+    result: str | None = None  # correct | incorrect | invalid
+    invalidation_reason: str | None = None
+
+    @classmethod
+    def create(
+        cls,
+        session_id: str,
+        cycle: int,
+        phase: str,
+        requested_label: str,
+    ) -> "Trial":
+        return cls(
+            id=new_id("trial"),
+            session_id=session_id,
+            cycle=cycle,
+            phase=phase,
+            requested_label=requested_label,
+        )
+
+
+@dataclass
+class EEGFeature:
+    """Extracted EEG feature window."""
+
+    id: str
+    session_id: str
+    cycle: int | None
+    phase: str | None
+    segment_id: int | None
+    window_number: int | None
+    window_start_ms: float | None
+    window_end_ms: float | None
+    attention_median: float | None
+    meditation_median: float | None
+    delta: float | None
+    theta: float | None
+    alpha: float | None
+    beta: float | None
+    gamma: float | None
+    shannon_entropy: float | None
+    hjorth_activity: float | None
+    hjorth_mobility: float | None
+    hjorth_complexity: float | None
+    created_at: str = field(default_factory=utc_now)
+
+
+@dataclass
+class CalibrationProfile:
+    """A versioned BCI calibration profile."""
+
+    id: str
+    user_id: str | None
+    session_id: str | None
+    profile_id: str
+    version: int
+    device: str
+    sampling_rate: int
+    attention_high_threshold: int | None
+    attention_low_threshold: int | None
+    blink_detector: str
+    double_window_ms: int
+    minimum_interval_ms: int
+    cooldown_ms: int
+    status: str  # DRAFT | CALIBRATED | VALIDATED | ACTIVE | REJECTED | ARCHIVED
+    metrics: dict[str, Any] = field(default_factory=dict)
+    created_at: str = field(default_factory=utc_now)
+
+
+@dataclass
+class BCICommand:
+    """A command generated by the decision engine and authorized by safety."""
+
+    id: str
+    session_id: str | None
+    event_type: str | None
+    command: str  # STOP | FORWARD | LEFT | RIGHT
+    source: str  # demo | thinkgear
+    synthetic: bool
+    attention_value: int | None
+    blink_strength: int | None
+    safety_stop: bool
+    reason: str
+    profile_id: str | None = None
+    profile_version: int | None = None
+    duration_s: float | None = None
+    expires_at_ms: float | None = None
+    created_at: str = field(default_factory=utc_now)
+
+
+@dataclass
+class SafetyEvent:
+    """A safety-related event (emergency stop, signal loss, etc.)."""
+
+    id: str
+    session_id: str | None
+    event_type: str  # emergency_stop | signal_lost | signal_invalid | watchdog_timeout | collision
+    reason: str
+    triggered_at_ms: float
+    recovered: bool = False
+    recovered_at_ms: float | None = None
+
+
+@dataclass
+class SimulationRun:
+    """A simulation run record."""
+
+    id: str
+    session_id: str | None
+    scenario: str
+    start_ms: float
+    end_ms: float | None = None
+    commands_executed: int = 0
+    commands_authorized: int = 0
+    collisions: int = 0
+    distance_m: float | None = None
+    completion_status: str | None = None  # completed | aborted | collision | timeout
