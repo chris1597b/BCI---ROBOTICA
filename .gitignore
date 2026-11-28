@@ -11,3 +11,6 @@ data/training/
 .env.*
 !.env.example
 reports/*.png
+server_err.log
+server_out.log
+*.log
